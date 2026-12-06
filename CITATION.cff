@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "Please cite the benchmark software and the upstream datasets used in your study."
+title: "SQA3D-C: Benchmark software"
+type: software
+authors:
+  - name: "SQA3D-C contributors"
+version: "0.1.0"
+repository-code: "https://github.com/ihuchao/SQA3D-C"
+license: MIT

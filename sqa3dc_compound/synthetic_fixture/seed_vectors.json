@@ -1,0 +1,112 @@
+{
+  "source": "tests/phase2_reference.py",
+  "vectors": [
+    {
+      "identity": [
+        "synthetic_grid",
+        "den",
+        1,
+        0,
+        "density_select",
+        "orig:5"
+      ],
+      "canonical": "{\"entity_id\":\"orig:5\",\"family\":\"den\",\"level\":1,\"master_seed\":20260628,\"protocol\":\"sqa3dc_compound_v1\",\"replicate\":0,\"scene_id\":\"synthetic_grid\",\"stream\":\"density_select\"}",
+      "sha256": "1d3ad82eee8111b552c0739031fd38fd95145da702309ecae4a04c976bfb5950",
+      "seed": "336590586934177129367005144506573535773",
+      "raw": "3244422302011408220",
+      "normal": [
+        -0.5265465512303823,
+        -0.9537013294832214,
+        0.044062479667118466
+      ],
+      "uniform": [
+        0.1758804854150594,
+        0.6218002945277628,
+        0.37885747386824653
+      ]
+    },
+    {
+      "identity": [
+        "synthetic_grid",
+        "jit",
+        3,
+        0,
+        "jitter_xyz",
+        "orig:77"
+      ],
+      "canonical": "{\"entity_id\":\"orig:77\",\"family\":\"jit\",\"level\":3,\"master_seed\":20260628,\"protocol\":\"sqa3dc_compound_v1\",\"replicate\":0,\"scene_id\":\"synthetic_grid\",\"stream\":\"jitter_xyz\"}",
+      "sha256": "12f248b095e3f0f79a05f92418bfb37e0a9ee26ff114f5923569ca2104dbafa8",
+      "seed": "168416024459729841295931221400221184530",
+      "raw": "11751236116178907823",
+      "normal": [
+        0.18084303214099198,
+        0.10839517021558644,
+        -1.3816693690589643
+      ],
+      "uniform": [
+        0.6370357863275646,
+        0.14185396882710155,
+        0.12385786995125714
+      ]
+    },
+    {
+      "identity": [
+        "synthetic_grid",
+        "gho",
+        2,
+        1,
+        "ghost_position",
+        "ghost:gho:2:0"
+      ],
+      "canonical": "{\"entity_id\":\"ghost:gho:2:0\",\"family\":\"gho\",\"level\":2,\"master_seed\":20260628,\"protocol\":\"sqa3dc_compound_v1\",\"replicate\":1,\"scene_id\":\"synthetic_grid\",\"stream\":\"ghost_position\"}",
+      "sha256": "ce5c7d0f70ffb4a8ef07fd98dee14dc11c83511156bcf9519261bbcc6d0b05a1",
+      "seed": "256945391222756462193060732232160599246",
+      "raw": "7981528689847130123",
+      "normal": [
+        0.25339852862542805,
+        0.16027990632939304,
+        0.5438993830235397
+      ],
+      "uniform": [
+        0.432679537264382,
+        0.2776174717340728,
+        0.909334326898898
+      ]
+    },
+    {
+      "identity": [
+        "synthetic_grid",
+        "crp",
+        3,
+        0,
+        "crop_placement",
+        "orig:10"
+      ],
+      "canonical": "{\"entity_id\":\"orig:10\",\"family\":\"crp\",\"level\":3,\"master_seed\":20260628,\"protocol\":\"sqa3dc_compound_v1\",\"replicate\":0,\"scene_id\":\"synthetic_grid\",\"stream\":\"crop_placement\"}",
+      "sha256": "c259573394e836a84eb81eb7f716e44e6b0e4975b23fbc451f2a6a42ad628ab4",
+      "seed": "104864093194009695084137219696081983938",
+      "raw": "9449807113830157362",
+      "normal": [
+        0.09692304502099498,
+        -0.9715303863544877,
+        0.6406878632747921
+      ],
+      "uniform": [
+        0.5122750701191815,
+        0.9795335361778689,
+        0.8603954909855737
+      ]
+    }
+  ],
+  "array_vector": {
+    "scene": "synthetic_vector",
+    "float_row": [
+      0,
+      1,
+      -2
+    ],
+    "label": 3,
+    "alignment": "identity",
+    "sha256": "8aa7ca424c4c735d7d9bc9c9d2748c4ab0fb166b09ee9638aee84f23fc662856"
+  }
+}

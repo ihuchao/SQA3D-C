@@ -1,0 +1,1 @@
+{"name":"sqa3dc-website","private":true,"type":"module","scripts":{"dev":"astro dev","lint":"astro check","typecheck":"tsc --noEmit","build":"astro build && node notices.mjs","preview":"astro preview"},"dependencies":{"@astrojs/check":"0.9.12","@types/three":"0.187.0","astro":"7.4.14","lucide":"1.88.0","three":"0.187.0","typescript":"5.9.3"}}

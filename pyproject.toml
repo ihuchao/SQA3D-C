@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sqa3dc-compound"
+version = "0.1.0"
+description = "Reproducible compound point-cloud degradations for situated 3D QA"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11,<3.13"
+dependencies = ["numpy==1.26.4"]
+
+[project.optional-dependencies]
+real = ["torch==2.6.0"]
+
+[project.scripts]
+sqa3dc = "sqa3dc_compound.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["sqa3dc_compound*"]
+namespaces = false
+
+[tool.setuptools.package-data]
+sqa3dc_compound = ["registry/*", "synthetic_fixture/*", "pins.json"]

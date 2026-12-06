@@ -1,0 +1,116 @@
+"""Check reviewed paths in the Git index, reachable history and Pages output.
+Run from the repository root after building the site. Not a rights determination.
+"""
+import hashlib
+import json
+import re
+import subprocess
+from html.parser import HTMLParser
+from pathlib import Path
+
+def git(*args):
+    return subprocess.check_output(["git", *args])
+
+def need(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+allow = set(Path("tools/release-files.txt").read_text().splitlines())
+base = "/SQA3D-C/"
+repo = "https://github.com/ihuchao/SQA3D-C"
+page = "https://ihuchao.github.io" + base
+dist = Path("website/dist")
+binary = "sqa3dc_compound/synthetic_fixture/synthetic_rc.npz"
+patterns = {
+    "local path": r"(?i)(?:\b[a-z]:[\\/](?:users|server|tools|projects?)[\\/]|/(?:home|Users)/[\w.-]+/)",
+    "credential": r"(?:gh[pousr]_[a-zA-Z0-9]{20,}|github_pat_\w{30,}|AKIA[A-Z0-9]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|sk-[A-Za-z0-9_-]{32,}|https?://[^\s/:]+:[^\s/@]+@)",
+    "private IP": r"\b(?:192\.168|10\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01]))\.\d{1,3}\.\d{1,3}\b",
+    "real QA rows": r'"(?:question_id|question|situation)"\s*:\s*(?:"[^"\n]{8,}"|\d+)',
+    "private rows": r'"scene_id"\s*:\s*"scene\d{4}_\d\d"',
+}
+email = r"[\w.+-]+@[\w.-]+\.[a-zA-Z]{2,}"
+def scan(name, data, commit=False):
+    if name == binary:
+        need(sha(data)=="dd0d787dd328a4bfe2e56151113a4d4984df2abdcacf179ebbeecb5110875c8f","wrong synthetic fixture")
+        return
+    need(len(data)<2_000_000 and b"\0" not in data,name+": oversized or binary")
+    txt = data.decode("utf8")
+    for kind, pattern in patterns.items():
+        target=txt
+        if kind=="private IP" and name.startswith("dist/_astro/") and name.endswith(".js"):
+            # Three's UUID lookup contains all 256 hex bytes separated by dots.
+            target=txt.replace(".".join(format(i,"02x") for i in range(256)), "HEX_TABLE")
+        need(not re.search(pattern, target), name+": "+kind)
+    for address in re.findall(email,txt):
+        need(commit and address.endswith("@users.noreply.github.com"),name+": email")
+    if name.endswith(".jsonl"):
+        need(name.startswith(("sqa3dc_compound/registry/settings_", "sqa3dc_compound/synthetic_fixture/toy_")), name)
+        if "/toy_" in name:
+            need(all(json.loads(line)["fixture_only"] is True for line in txt.splitlines()),name)
+    if name.endswith("/scene.json"):
+        need(json.loads(txt)["synthetic"] is True,name)
+
+class Links(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.ids=set()
+        self.targets=[]
+    def handle_starttag(self,tag,attrs):
+        attrs=dict(attrs)
+        if "id" in attrs:
+            need(attrs["id"] not in self.ids, "duplicate id")
+            self.ids.add(attrs["id"])
+        for key in ("href","src"):
+            if key in attrs:self.targets.append(attrs[key])
+
+def check_site():
+    outputs={}
+    for path in dist.rglob("*"):
+        need(not path.is_symlink(),str(path))
+        if not path.is_file():continue
+        n=path.relative_to(dist).as_posix()
+        need(n in ("index.html","mark.svg","scene.json","NOTICES.txt") or re.fullmatch(r"_astro/[\w.-]+\.(css|js)",n),n)
+        data=path.read_bytes()
+        scan("dist/"+n,data)
+        outputs[n]=sha(data)
+    for n in ("mark.svg","scene.json"):
+        need(outputs[n]==sha(git("show",":website/public/"+n)),n)
+    html=(dist/"index.html").read_text(encoding="utf8")
+    for fact in ("NOT_EVALUATED","R5_UNVERIFIED","Paper link coming soon","1,008","1,098","Synthetic illustration"):
+        need(fact in html,fact)
+    parser=Links()
+    parser.feed(html)
+    for target in parser.targets:
+        if target in (repo,page):continue
+        if target.startswith("#"):need(target[1:] in parser.ids,target)
+        elif target.startswith(repo+"/blob/main/"):need(target[len(repo+"/blob/main/"):] in allow,target)
+        else:need(target.startswith(base) and target[len(base):] in outputs,target)
+    return outputs,parser.targets
+
+def main():
+    files=git("ls-files","-z").decode().rstrip("\0").split("\0")
+    need(set(files)==allow,"index differs from reviewed paths: "+repr(set(files)^allow))
+    checked={}
+    for name in files:
+        need(not Path(name).is_symlink(),name)
+        data=git("show",":"+name)
+        scan(name,data)
+        need(data==Path(name).read_bytes(),name+": worktree differs from index")
+        checked[name]=sha(data)
+    commits=git("rev-list","--all").decode().splitlines()
+    seen=set()
+    for c in commits:
+        scan(c,git("cat-file","commit",c),True)
+        for row in git("ls-tree","-rz",c).decode().rstrip("\0").split("\0"):
+            meta,name=row.split("\t")
+            mode,kind,oid=meta.split()
+            need(name in allow and mode in ("100644","100755") and kind=="blob",name)
+            if (oid,name) not in seen:scan(name,git("cat-file","blob",oid))
+            seen.add((oid,name))
+    outputs,targets=check_site()
+    print(json.dumps(dict(status="PASS",findings=0,index=checked,commits=commits,history_blobs=len(seen),dist=outputs,links=targets),indent=2))
+
+if __name__=="__main__":main()
