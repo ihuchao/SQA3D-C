@@ -6,7 +6,7 @@ The public package runs on synthetic inputs without a dataset, a model or an ext
 | --- | --- |
 | Try generation and scoring | Packaged [synthetic fixture](sqa3dc_compound/synthetic_fixture/); use `--fixture-only` for toy scoring. |
 | Score your own test predictions | Authorized processed QA, the exact external scorer and your predictions. No geometry, PyTorch or model weights needed. |
-| Generate a real V2, V3 or V4 cloud | Authorized processed Clean files, **the project-specific scene manifest** and the optional CPU PyTorch reader. No QA or scorer needed. |
+| Generate a real V2, V3 or V4 cloud | Authorized processed Clean and alignment, the original processed test question member for local manifest preparation, and the CPU PyTorch reader. No answers, scorer, model or author-supplied manifest needed. |
 | Recheck historical V1 predictions | Processed QA, the external scorer and the private historical prediction files. These are not a public download. |
 
 ## Obtain permission first
@@ -111,7 +111,7 @@ python -m sqa3dc_compound score --track clean --qa-root qa --scorer sqa3d_metric
 
 ## Prepare Clean geometry
 
-**The processed upstream archives alone are insufficient for the CLI.** Request the frozen V1 `metadata/scene_settings.jsonl` from the benchmark custodian through a channel approved for your use. Its SHA-256 is `980fe87f01115996796b1675cdd46f38ea82ec7748f8ff48b78ff5d3a1046676`. It binds each scene to its Clean inputs and includes historical V1 records. There is no verified public URL for this manifest; if it is unavailable, real generation is blocked. Neither the synthetic fixture nor a hand-written manifest is an equivalent substitute.
+**Build the frozen manifest locally; there is no need to request it from the authors.** The [four-path setup guide](docs/real_data_setup.md) shows the exact command. The [builder](tools/prepare_scene_settings.py) combines authorized Clean files and processed question IDs with [project-measured V1 output checksums and lengths](public_metadata/v1_output_checksums.json). Those measurements describe historical files; they are not generated from Clean. The table contains neither scene names nor question IDs. The private result must have SHA-256 `980fe87f01115996796b1675cdd46f38ea82ec7748f8ff48b78ff5d3a1046676` before any PTH or pickle is loaded. Do not publish the resulting manifest.
 
 From the pinned processed tree obtain `scannet/val.tar`, `scannet/super_points.tar` and `scannet/scannet_axis_align_matrix_trainval.pkl` under the applicable terms. The first two supply the per-scene files; the alignment is a separate file. Check the upstream object digests before extraction:
 
@@ -121,7 +121,7 @@ From the pinned processed tree obtain `scannet/val.tar`, `scannet/super_points.t
 | `scannet/super_points.tar` | `236073571a5590008f3ebcbebfc1eda31a0e486f1f39b511ccfde7019023e768` |
 | `scannet/scannet_axis_align_matrix_trainval.pkl` | `5388df2c1ba011dba2c954fe3b30dc22326e592796572f004e643f0c8f9d2e6b` |
 
-For a selected test scene, place only the required regular files at the relative paths specified by its `clean_scene` and `clean_superpoint` entries. Do not reserialize tensors, alter row order or apply alignment in advance. Layout for `--data-root inputs`:
+For first-time setup also obtain the exact processed test question member from the pinned `eval_info.zip` described above (not the converted scoring questions). The builder needs all 67 test-scene pairs once and creates the following private layout. If you already have an authorized byte-exact private manifest you may still supply it with the required scene's Clean pair and pinned alignment. Do not reserialize tensors, alter row order or pre-apply alignment. Layout for `--data-root inputs`:
 
 ```text
 inputs/

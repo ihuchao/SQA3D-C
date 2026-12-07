@@ -1,0 +1,28 @@
+---
+import bib from '../../CITATION.bib?raw';
+export const sources = [
+  ['ScanNet', 'https://github.com/ScanNet/ScanNet'],
+  ['SQA3D', 'https://github.com/SilongYong/SQA3D'],
+  ['3D-LLaVA', 'https://github.com/djiajunustc/3D-LLaVA'],
+  ['LEO', 'https://github.com/embodied-generalist/embodied-generalist'],
+];
+---
+<section id="citation" class="wrap block paper">
+  <div class="eyebrow"><b></b> PAPER &amp; CITATION</div>
+  <h2>Robust 3D Spatial Reasoning under Point-Cloud Degradation: From Diagnosis to Geometry-Anchored Visual Token Restoration</h2>
+  <p>Chao Hu · Guanlin Wu · Yueling Che · Jie Xu</p>
+  <p class="lede">AAAI 2027 · Paper link forthcoming</p>
+  <div class="bibbar"><h3>Paper BibTeX</h3><button id="copy-bib" class="button" type="button" title="Copy BibTeX"><i data-lucide="copy"></i><span>Copy BibTeX</span></button></div>
+  <pre><code id="paper-bib">{bib}</code></pre>
+  <h3>Acknowledgments and upstream attribution</h3>
+  <p>SQA3D-C builds upon the ScanNet indoor scene reconstructions, the SQA3D situated question-answering benchmark, and the processed 3D inputs and evaluation pipeline associated with 3D-LLaVA. We acknowledge these projects and their authors for the research resources that make controlled studies of point-cloud degradation possible. The historical answer normalization and matching convention also traces to LEO, as documented in our third-party notices. Please cite the corresponding original works when using their resources.</p>
+  <div class="links">{sources.map(([name,url])=><a href={url}>{name}<i data-lucide="external-link"></i></a>)}</div>
+</section>
+<script>
+  const copy=document.querySelector<HTMLButtonElement>('#copy-bib')!;
+  copy.addEventListener('click',async()=>{
+    const code=document.getElementById('paper-bib')!;
+    try{await navigator.clipboard.writeText(code.textContent??'');copy.querySelector('span')!.textContent='Copied';}
+    catch{const range=document.createRange();range.selectNodeContents(code);const sel=window.getSelection();sel?.removeAllRanges();sel?.addRange(range);copy.querySelector('span')!.textContent='Selected for copying';}
+  });
+</script>

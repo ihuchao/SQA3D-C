@@ -1,5 +1,13 @@
 # SQA3D-C
 
+**Robust 3D Spatial Reasoning under Point-Cloud Degradation: From Diagnosis to Geometry-Anchored Visual Token Restoration**
+
+Chao Hu · Guanlin Wu · Yueling Che · Jie Xu
+
+AAAI 2027 · Paper link forthcoming
+
+[Project website](https://ihuchao.github.io/SQA3D-C/) · [Code](https://github.com/ihuchao/SQA3D-C) · [Documentation](docs/protocol.md) · [Data access](DATA_ACCESS.md) · [Citation](#citation)
+
 **A benchmark for robust 3D spatial reasoning under point-cloud degradation.**
 Hold the situated question fixed, change the geometry, and measure how the same
 model's answers change. This release contains the frozen compound engine,
@@ -45,6 +53,10 @@ it does **not** regenerate historical V1 clouds. Generate one V2–V4 scene
 and setting at a time. Bulk materialization is disabled. Matched singletons
 use compound fields, not V1 draws.
 
+## Data access
+
+Researchers with authorized processed Clean files, alignment and the pinned test question member can now [build the exact scene manifest locally](docs/real_data_setup.md). No project manifest needs to be requested from the authors. The public checksum table describes historical V1 outputs; it contains no scene names or question IDs. [Data access and formal scoring](DATA_ACCESS.md) identify exact revisions, hashes and upstream terms. Real scenes, QA and the official scorer are not distributed here.
+
 ## Your own model predictions
 
 Use your licensed processed Clean input with explicit roots as in [Data access](DATA_ACCESS.md).
@@ -76,9 +88,25 @@ matched logically and by digest (R2/R3); not a full-track validation.
 **R5_UNVERIFIED**: no independent cross-platform real-scene replay.
 No end-to-end raw preprocessing, model service or leaderboard.
 
-## Citation and license
+## Citation
 
-[Cite the software](CITATION.cff). Paper link coming soon. Cite upstream
-datasets and models separately. [MIT](LICENSE) covers project-owned code,
-configuration and synthetic examples only; see [third-party notices](THIRD_PARTY_NOTICES.md).
-[How the web scene is made](docs/demo.md).
+[Paper BibTeX](CITATION.bib):
+
+```bibtex
+@misc{hu2027robust3d,
+  title  = {Robust 3D Spatial Reasoning under Point-Cloud Degradation: From Diagnosis to Geometry-Anchored Visual Token Restoration},
+  author = {Hu, Chao and Wu, Guanlin and Che, Yueling and Xu, Jie},
+  year   = {2027},
+  note   = {AAAI 2027; publication URL and final bibliographic metadata forthcoming}
+}
+```
+
+[Cite the software](CITATION.cff) separately when referring to the implementation.
+
+## Acknowledgments and upstream attribution
+
+SQA3D-C builds upon the ScanNet indoor scene reconstructions, the SQA3D situated question-answering benchmark, and the processed 3D inputs and evaluation pipeline associated with 3D-LLaVA. We acknowledge these projects and their authors for the research resources that make controlled studies of point-cloud degradation possible. The historical answer normalization and matching convention also traces to LEO, as documented in our third-party notices. Please cite the corresponding original works when using their resources.
+
+[ScanNet](https://github.com/ScanNet/ScanNet) · [SQA3D](https://github.com/SilongYong/SQA3D) · [3D-LLaVA](https://github.com/djiajunustc/3D-LLaVA) · [LEO](https://github.com/embodied-generalist/embodied-generalist)
+
+[MIT](LICENSE) covers project-owned materials only; see [third-party notices](THIRD_PARTY_NOTICES.md) and [data access](DATA_ACCESS.md) for upstream terms. [Synthetic scene provenance](docs/demo.md).

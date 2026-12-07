@@ -1,0 +1,31 @@
+---
+const metrics=[
+ ['count','Final points','points'],['retention','Original retention','%'],
+ ['ghost','Ghost fraction','%'],['mean','Survivor mean','cm'],
+ ['p95','Survivor P95','cm'],['cov5','Coverage · 5 cm','%'],['cov10','Coverage · 10 cm','%'],
+];
+---
+<section id="demo" class="dark"><div class="wrap block">
+  <div class="eyebrow"><b></b> SCENE EXPLORER</div>
+  <h2>Compare the geometry</h2>
+  <p>Synthetic illustration · Precomputed geometry only · No model inference</p>
+  <div class="controls explorer-bar">
+    <label>Scene<select id="scene"></select></label>
+    <label>Track<select id="track"></select></label>
+    <label>Verified preset<select id="preset"></select></label>
+    <button type="button" class="button" id="reverse" hidden><i data-lucide="repeat-2"></i>Reverse order</button>
+  </div>
+  <div class="viewer-bar"><div role="group" aria-label="Display mode" class="segment">
+    <button id="compare" aria-pressed="true">Compare</button><button id="original" aria-pressed="false">Clean</button><button id="degraded" aria-pressed="false">Degraded</button>
+  </div><label class="ghost-option"><input id="highlight" type="checkbox" checked/>Highlight ghosts</label></div>
+  <div class="panes" id="panes">
+    {['clean','output'].map((key,i)=><figure id={'panel-'+key} class="pane"><figcaption><b>{i?'Degraded':'Clean'}</b><span id={'label-'+key}></span></figcaption>
+      <canvas tabindex="0" id={'canvas-'+key} aria-label={(i?'Degraded':'Clean')+' point cloud. Arrow keys rotate; shift and arrows pan; plus and minus zoom.'}></canvas></figure>)}
+  </div>
+  <div class="view-end"><output id="readout" aria-live="polite">Loading synthetic scene…</output><div class="camera-tools">{[['in','plus','Zoom in'],['out','minus','Zoom out'],['reset','rotate-ccw','Reset camera']].map(([id,icon,title])=><button id={id} type="button" aria-label={title} title={title}><i data-lucide={icon}></i></button>)}</div></div>
+  <h3 class="diag-title">Geometry diagnostics</h3>
+  <dl class="diagnostics">{metrics.map(([key,label,unit])=><div><dt>{label}</dt><dd><span id={'metric-'+key}>…</span> <small>{unit}</small></dd></div>)}</dl>
+  <p id="pair"></p>
+  <details class="evidence"><summary>Frame provenance</summary><dl id="provenance"></dl></details>
+  <noscript>Enable JavaScript for interactive synthetic geometry. The protocol and data guides remain available below.</noscript>
+</div></section>

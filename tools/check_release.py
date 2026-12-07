@@ -44,8 +44,16 @@ def scan(name, data, commit=False):
             # Three's UUID lookup contains all 256 hex bytes separated by dots.
             target=txt.replace(".".join(format(i,"02x") for i in range(256)), "HEX_TABLE")
         need(not re.search(pattern, target), name+": "+kind)
-    for address in re.findall(email,txt):
-        need(commit and address.endswith("@users.noreply.github.com"),name+": email")
+    for line in txt.splitlines():
+        for address in re.findall(email, line):
+            public_service = address == ("noreply" + "@github.com") and re.fullmatch(
+                r"(author|committer) (GitHub|web-flow) <noreply@github\.com> \d+ [+-]\d{4}", line
+            )
+            need(commit and (address.endswith("@users.noreply.github.com") or public_service), name+": email")
+    if name=="public_metadata/v1_output_checksums.json":
+        # Reviewable project-output QC only: no scene names, question IDs, paths or payloads.
+        from prepare_scene_settings import check_index
+        check_index(json.loads(txt))
     if name.endswith(".jsonl"):
         need(name.startswith(("sqa3dc_compound/registry/settings_", "sqa3dc_compound/synthetic_fixture/toy_")), name)
         if "/toy_" in name:
@@ -68,23 +76,25 @@ class Links(HTMLParser):
 
 def check_site():
     outputs={}
+    public_assets = {n.removeprefix("website/public/") for n in allow if n.startswith("website/public/")}
     for path in dist.rglob("*"):
         need(not path.is_symlink(),str(path))
         if not path.is_file():continue
         n=path.relative_to(dist).as_posix()
-        need(n in ("index.html","mark.svg","scene.json","NOTICES.txt") or re.fullmatch(r"_astro/[\w.-]+\.(css|js)",n),n)
+        need(n in public_assets or n in ("index.html","NOTICES.txt") or re.fullmatch(r"_astro/[\w.-]+\.(css|js)",n),n)
         data=path.read_bytes()
         scan("dist/"+n,data)
         outputs[n]=sha(data)
-    for n in ("mark.svg","scene.json"):
+    for n in public_assets:
         need(outputs[n]==sha(git("show",":website/public/"+n)),n)
     html=(dist/"index.html").read_text(encoding="utf8")
-    for fact in ("NOT_EVALUATED","R5_UNVERIFIED","Paper link coming soon","1,008","1,098","Synthetic illustration"):
+    for fact in ("NOT_EVALUATED","R5_UNVERIFIED","Paper link forthcoming","1,008","1,098","Synthetic illustration","Geometry diagnostics"):
         need(fact in html,fact)
     parser=Links()
     parser.feed(html)
     for target in parser.targets:
-        if target in (repo,page):continue
+        if target in (repo,page,"https://github.com/ScanNet/ScanNet","https://github.com/SilongYong/SQA3D",
+                      "https://github.com/djiajunustc/3D-LLaVA","https://github.com/embodied-generalist/embodied-generalist"):continue
         if target.startswith("#"):need(target[1:] in parser.ids,target)
         elif target.startswith(repo+"/blob/main/"):need(target[len(repo+"/blob/main/"):] in allow,target)
         else:need(target.startswith(base) and target[len(base):] in outputs,target)

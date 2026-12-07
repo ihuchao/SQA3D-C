@@ -21,6 +21,8 @@ cache/
 staging*/
 audit/
 demo/
+# Only the audited synthetic explorer is a public demo directory.
+!website/public/demo/
 private*/
 data/
 outputs/
@@ -28,3 +30,12 @@ results/
 predictions/
 checkpoints/
 wandb/
+*.tar
+*.tar.gz
+*.tgz
+**/scene_settings.jsonl
+**/sqa3d_test_question.json
+**/sqa3d_test_answer.json
+**/metadata/questions.jsonl
+**/metadata/answers.jsonl
+**/sqa3d_metric.py
