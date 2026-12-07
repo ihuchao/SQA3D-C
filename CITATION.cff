@@ -3,7 +3,28 @@ message: "Please cite the benchmark software and the upstream datasets used in y
 title: "SQA3D-C: Benchmark software"
 type: software
 authors:
-  - name: "SQA3D-C contributors"
+  - given-names: Chao
+    family-names: Hu
+  - given-names: Guanlin
+    family-names: Wu
+  - given-names: Yueling
+    family-names: Che
+  - given-names: Jie
+    family-names: Xu
 version: "0.1.0"
 repository-code: "https://github.com/ihuchao/SQA3D-C"
 license: MIT
+preferred-citation:
+  type: generic
+  title: "Robust 3D Spatial Reasoning under Point-Cloud Degradation: From Diagnosis to Geometry-Anchored Visual Token Restoration"
+  year: 2027
+  authors:
+    - given-names: Chao
+      family-names: Hu
+    - given-names: Guanlin
+      family-names: Wu
+    - given-names: Yueling
+      family-names: Che
+    - given-names: Jie
+      family-names: Xu
+  notes: "AAAI 2027; publication URL and final bibliographic metadata forthcoming."
