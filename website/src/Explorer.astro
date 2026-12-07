@@ -12,9 +12,25 @@ const metrics=[
   <div class="controls explorer-bar">
     <label>Scene<select id="scene"></select></label>
     <label>Track<select id="track"></select></label>
-    <label>Verified preset<select id="preset"></select></label>
-    <button type="button" class="button" id="reverse" hidden><i data-lucide="repeat-2"></i>Reverse order</button>
+    <label data-for="V1">Family<select id="family"></select></label>
+    <label data-for="V2 V3">Family pair<select id="pair-select"></select></label>
+    <label data-for="V4">Combination order<select id="arity"></select></label>
+    <label data-for="V4">Family combination<select id="combination"></select></label>
+    <label data-for="V1 V2"><span id="level-a-label">Severity</span><select id="level-a"></select></label>
+    <label data-for="V2"><span id="level-b-label">Level B</span><select id="level-b"></select></label>
+    <button data-for="V3" type="button" class="button" id="reverse" aria-pressed="false" title="Switch execution order"><i data-lucide="repeat-2"></i><span>Forward</span></button>
   </div>
+  <div class="coverage-line"><b id="coverage"></b><span>V2–V4 model accuracy: NOT_EVALUATED</span></div>
+  <details id="catalog" class="registry-browser"><summary>All configurations</summary>
+    <div class="registry-fields"><label>Search setting ID<input type="search" id="catalog-search" autocomplete="off"/></label>
+    <label>Registry setting<select id="catalog-id"></select></label></div>
+    <div class="catalog-foot"><span id="catalog-count"></span><label>Order<select id="catalog-sort"><option value="asc">ID ascending</option><option value="desc">ID descending</option></select></label><button type="button" id="copy-id" title="Copy setting ID" aria-label="Copy setting ID"><i data-lucide="copy"></i></button></div>
+  </details>
+  <div id="local-only" hidden><b>No static preview · Generate locally</b>
+    <p>Set <code>SCENE_ID</code> to an authorized input scene.</p>
+    <div class="command-row"><code id="cli-command"></code><button type="button" id="copy-cli" title="Copy command" aria-label="Copy command"><i data-lucide="copy"></i></button></div>
+  </div>
+  <p id="renderer-note" hidden>WebGL unavailable. Showing a 2D projection of the verified geometry.</p>
   <div class="viewer-bar"><div role="group" aria-label="Display mode" class="segment">
     <button id="compare" aria-pressed="true">Compare</button><button id="original" aria-pressed="false">Clean</button><button id="degraded" aria-pressed="false">Degraded</button>
   </div><label class="ghost-option"><input id="highlight" type="checkbox" checked/>Highlight ghosts</label></div>

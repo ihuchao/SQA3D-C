@@ -53,6 +53,10 @@ it does **not** regenerate historical V1 clouds. Generate one V2–V4 scene
 and setting at a time. Bulk materialization is disabled. Matched singletons
 use compound fields, not V1 draws.
 
+## Scene Explorer
+
+[Compare three original synthetic scenes](https://ihuchao.github.io/SQA3D-C/#demo). Each offers **15/15 V1, 36/90 V2, 20/180 V3 and 26/1,008 V4** static previews. The 97 selections reuse 78 physical frames per scene including Clean. All ten Moderate V3 pairs can be reversed; V4 covers all 26 family combinations at Moderate. Search the full Registry for settings marked **Generate locally**. Preview availability measures geometry coverage, not model accuracy. [Frame provenance and offline rebuild](docs/demo.md).
+
 ## Data access
 
 Researchers with authorized processed Clean files, alignment and the pinned test question member can now [build the exact scene manifest locally](docs/real_data_setup.md). No project manifest needs to be requested from the authors. The public checksum table describes historical V1 outputs; it contains no scene names or question IDs. [Data access and formal scoring](DATA_ACCESS.md) identify exact revisions, hashes and upstream terms. Real scenes, QA and the official scorer are not distributed here.
