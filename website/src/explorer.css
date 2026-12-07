@@ -1,3 +1,21 @@
 .paperlink{color:var(--mint);font-size:14px}.intro .authors{color:#fff;margin-bottom:8px}.paper h2{max-width:850px;font-size:32px}.paper pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:18px;border-left:3px solid #31866e;background:#eef2ef;margin:12px 0 32px}.bibbar,.viewer-bar,.view-end,.camera-tools,.pane figcaption{display:flex;align-items:center;justify-content:space-between;gap:10px}.bibbar{margin-top:28px}.explorer-bar select{max-width:100%}.explorer-bar label{min-width:0}.viewer-bar{margin:12px 0}.ghost-option{font-size:14px}.ghost-option input{accent-color:var(--mint)}.panes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:#454a49;border-block:1px solid #454a49}.panes.single{grid-template-columns:minmax(0,1fr)}.pane{min-width:0;background:#1d2022}.pane figcaption{position:static;padding:10px 13px;color:#eef5f1}.pane figcaption span{font-size:12px;color:#9ed5bb}.pane canvas{display:block;width:100%;height:310px;touch-action:none}.camera-tools button{color:#eaf3ee;padding:9px;background:#262c2b;line-height:0}.view-end{margin:10px 0}.view-end output{margin:0;min-width:0}.camera-tools{gap:4px}.diag-title{margin-top:32px}.diagnostics{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));border-block:1px solid #48514c}.diagnostics div{padding:12px 4px}.diagnostics dt{font-size:14px;color:#b3c1ba}.diagnostics dd{font-family:Consolas,monospace;font-size:23px;margin:3px 0 0}.diagnostics small{display:inline;font-size:12px;color:#b3c1ba}.evidence{margin-top:16px}.evidence summary{cursor:pointer}.evidence dl{display:grid;grid-template-columns:minmax(100px,1fr) minmax(0,3fr);gap:6px}.evidence dd{margin:0;overflow-wrap:anywhere;font-family:Consolas,monospace}.evidence dt{color:#b3c1ba}#pair{font-size:14px}.explorer-bar button:disabled{opacity:.55}.explorer-bar [hidden],.pane[hidden]{display:none}
 @media(max-width:720px){.panes{grid-template-columns:minmax(0,1fr)}.pane canvas{height:205px}.viewer-bar,.view-end,.bibbar{flex-wrap:wrap}.diagnostics{grid-template-columns:repeat(2,minmax(0,1fr))}.explorer-bar{align-items:end;gap:8px}.explorer-bar label:last-of-type{flex-basis:100%}.paper h2{font-size:24px}.bibbar .button{min-height:35px}.hero .actions{margin-top:12px}}
 @media(max-width:350px){.hero .intro h2{font-size:20px}.hero .specimen{height:156px}.diagnostics dd{font-size:20px}}
+#demo [hidden]{display:none!important}
+.coverage-line{display:flex;align-items:baseline;justify-content:space-between;gap:8px 20px;flex-wrap:wrap;margin-bottom:12px;font-size:14px}
+.coverage-line b{color:var(--mint)}.coverage-line span,#catalog-count{color:#b3c1ba}
+.registry-browser{border-block:1px solid #454a49;padding:10px 0;margin:0 0 16px}
+.registry-browser summary{cursor:pointer;width:fit-content}.registry-fields{display:grid;grid-template-columns:minmax(140px,1fr) minmax(0,3fr);gap:12px;margin:12px 0 6px}
+.registry-fields label{min-width:0;font-size:14px}.registry-fields input,.registry-fields select{display:block;width:100%;min-width:0;margin-top:4px}
+.registry-fields input{background:#292d2e;border:1px solid #606567;border-radius:5px;color:white;padding:9px 12px;font:inherit}
+#catalog-count{font-size:14px}#demo :is(input,summary):focus-visible{outline:3px solid #ed8836;outline-offset:3px}
+#local-only{border-left:3px solid var(--mint);padding:8px 14px;margin:18px 0}.command-row{display:flex;align-items:center;gap:10px}
+.command-row code{overflow-wrap:anywhere;min-width:0}.command-row button{flex:none;padding:8px;line-height:0}
+#copy-cli svg{width:18px;height:18px}#renderer-note{color:#e7cd84;font-size:14px}
+@media(max-width:720px){.registry-fields{grid-template-columns:minmax(0,1fr)}.explorer-bar label:last-of-type{flex-basis:auto}.explorer-bar label{max-width:100%}.coverage-line span{width:100%}}
+#panes[aria-busy="true"] canvas{visibility:hidden}
+.catalog-foot,.catalog-foot label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.catalog-foot{justify-content:flex-end}.catalog-foot span{margin-right:auto}.catalog-foot select{margin:0;padding:4px 8px}
+.catalog-foot button{line-height:0;padding:6px}.catalog-foot svg{width:18px;height:18px}
+/* Share caption height when a long composition wraps in just one pane. */
+@media(min-width:721px){.panes:not(.single) .pane{display:grid;grid-template-rows:subgrid;grid-row:span 2}}

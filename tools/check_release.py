@@ -1,6 +1,7 @@
 """Check reviewed paths in the Git index, reachable history and Pages output.
 Run from the repository root after building the site. Not a rights determination.
 """
+from functools import lru_cache
 import hashlib
 import json
 import re
@@ -45,6 +46,8 @@ def scan(name, data, commit=False):
             target=txt.replace(".".join(format(i,"02x") for i in range(256)), "HEX_TABLE")
         need(not re.search(pattern, target), name+": "+kind)
     for line in txt.splitlines():
+        if "@" not in line:
+            continue
         for address in re.findall(email, line):
             public_service = address == ("noreply" + "@github.com") and re.fullmatch(
                 r"(author|committer) (GitHub|web-flow) <noreply@github\.com> \d+ [+-]\d{4}", line
@@ -100,6 +103,15 @@ def check_site():
         else:need(target.startswith(base) and target[len(base):] in outputs,target)
     return outputs,parser.targets
 
+@lru_cache(maxsize=1)
+def archived_demo():
+    # Removed v2 frames are allowed in history only, by reviewed path AND bytes.
+    raw = git("show", "911f50799b3f959a9e14605d6c500b2016e4d660:website/public/demo/index.json")
+    need(sha(raw) == "b7657474ecec2f1c88942d8750cd013b3e11b3535bc04890cea11ef9080c40c9", "v2 archive pin")
+    return {"website/public/demo/"+f["url"]: f["sha256"]
+            for scene in json.loads(raw)["scenes"] for f in scene["frames"]}
+
+
 def main():
     files=git("ls-files","-z").decode().rstrip("\0").split("\0")
     need(set(files)==allow,"index differs from reviewed paths: "+repr(set(files)^allow))
@@ -117,8 +129,12 @@ def main():
         for row in git("ls-tree","-rz",c).decode().rstrip("\0").split("\0"):
             meta,name=row.split("\t")
             mode,kind,oid=meta.split()
-            need(name in allow and mode in ("100644","100755") and kind=="blob",name)
-            if (oid,name) not in seen:scan(name,git("cat-file","blob",oid))
+            need(mode in ("100644","100755") and kind=="blob",name)
+            if (oid,name) not in seen:
+                data=git("cat-file","blob",oid)
+                need(name in allow or (name.startswith("website/public/demo/scenes/")
+                    and archived_demo().get(name)==sha(data)),name)
+                scan(name,data)
             seen.add((oid,name))
     outputs,targets=check_site()
     print(json.dumps(dict(status="PASS",findings=0,index=checked,commits=commits,history_blobs=len(seen),dist=outputs,links=targets),indent=2))

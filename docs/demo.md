@@ -1,90 +1,40 @@
 # Synthetic Scene Explorer
 
-The explorer loads `demo/index.json` relative to the site's base URL. The old
-`scene.json` remains immutable; its single-room contract is documented below.
-All three scenes are original project-authored geometry. No scanned data,
-model inference, or real compound scores are included (`NOT_EVALUATED`).
+[Open the explorer](https://ihuchao.github.io/SQA3D-C/#demo). Each scene has 97 selectable static previews plus Clean. Several tracks compare the **same** configuration; their entries share a physical frame rather than another draw. All geometry is original synthetic data. No online generation or model inference. Real V2–V4 EM/EM-R: **NOT_EVALUATED**.
 
-## Explorer v2 contract
+| Track | Previews per scene | Full catalog | Selection rule |
+|---|---:|---:|---|
+| V1 | 15 | 15 | Every historical family at Mild, Moderate and Severe |
+| V2 | 36 | 90 | All ten pairs at each of three uniform levels, plus all six mixed Density/Jitter assignments |
+| V3 | 20 | 180 | All ten Moderate pairs in both execution orders |
+| V4 | 26 | 1,008 | All Moderate combinations: 10 pairs, 10 triples, 5 quadruples, 1 quintuple |
 
-- Index: `{schema:"sqa3dc.explorer.v2", background, palette, scenes:[...]}`.
-- Scene: `{scene_id,label,provenance,clean_seed,camera,frames,order_comparison}`.
-  Provenance is descriptive text; camera has `target,direction,up,width,height`.
-- Frame descriptor: `{id,label,track,url,count,ghost_count,members,execution_order,protocol_id,seed,replicate,source_clean_digest,config_sha256,output_array_digest,geometry_metrics,provenance,sha256}`.
-  Clean has ID `original`; tracks are `Clean`, `V1` (atelier only), `V2`,
-  `V3`, `V4`. Members have `family,level,parameter,value`. Clean has no
-  setting; its configuration hash is null. Historical seeds are decimal strings.
-- Fetch a descriptor's URL **relative to the index URL**, not the HTML page.
-  Payload: `{id,count,xyz,colors,origin}`. All three arrays are base64 strings.
-  Decode XYZ as interleaved little-endian int16 millimetres, colors as uint8
-  palette indices and **origin as uint8 (1 = ghost, 0 = original)**. Palette
-  slot 0 is a display-only ghost highlight; unhighlighted ghosts can be gray.
-- World units are metres, Z-up. Look at target from the direction **toward the
-  eye**. Use the scene camera for both panes; orthographic vertical span is
-  `max(camera.height,camera.width/aspect)`. Synchronize pose and zoom, and
-  scale point diameter with projected metres, never with the frame point count.
-- Phase 4 `geometry_metrics`: counts `n_clean,n_final,n_original_final,n_ghost_final`;
-  ratios `original_point_retention,ghost_fraction_final,coverage_3d_h005m,coverage_3d_h010m`;
-  survivor displacements `displacement_mean_m,displacement_p95_m`. Multiply
-  ratios by 100 for percent and metres by 100 for centimetres. Null means N/A.
-  Coverage uses occupied clean voxels, the clean minimum as origin, and ignores ghosts.
-- Scene `order_comparison` compares its two V3 outputs: `canonical,reverse,
-  n_shared_original,n_union_original,original_id_jaccard,order_xyz_mean_m,
-  order_xyz_max_m,ghost_count_AB,ghost_count_BA`. Distances are matched on
-  shared original stable IDs; do not pair rows by position.
+Atelier (9,352 Clean points), Office (8,472), and Corridor (5,858) each have **78 physical frames**: one Clean, 15 V1, 36 V2, 10 extra reverse V3 and 16 extra higher-order V4. This is 234 frames and one index, not 234 independent benchmark settings. The V3 forward and V4 two-family Moderate entries share the corresponding V2 URL, SHA-256 and underlying array digest. A catalog-only selection never borrows another setting's geometry or diagnostics. The copyable CLI operates on a separately prepared input, not on the rendered web frame.
 
-## Verified scene and preset inventory
+## Provenance and diagnostics
 
-The [public index](../website/public/demo/index.json) lists every shipped frame,
-including its exact setting ID, config hash, logical digest, encoded-file SHA-256,
-seed, track, source and diagnostics. The scene source revision is
-`explorer-v2.1` ([generator](../tools/generate_explorer.py)).
+The [index](../website/public/demo/index.json) has schema `sqa3dc.explorer.v3`. Its catalog enumerates the full frozen Compound setting IDs by track. Each scene maps `frames_by_id` to assets and stores track-specific `preview_ids_by_track` and ten `order_pairs`. Pair records identify **both** setting IDs. Frame records contain the raw logical digest, source Clean digest, configuration hash, protocol, seed, replicate, members, order, metrics, URL relative to the index and encoded-file SHA. Per-ID fields for Compound and the original row-order generator for V1 are different protocols, not interchangeable singleton controls.
 
-| Scene | Original layout | Clean points | Ghost/Crop survivors (original + ghost) | Mean V3 order distance |
-| --- | --- | ---: | ---: | ---: |
-| Atelier | Original furnished cutaway, seed 217 | 9,352 | 5,302 + 671 | 5.97 cm |
-| Office | Three workstations, monitors, chairs, binder shelf; seed 403 | 8,472 | 4,233 + 683 | 6.02 cm |
-| Corridor | L-shaped passage, open bays, lintels, bench; seed 719 | 5,858 | 3,059 + 479 | 6.27 cm |
+V1 executes the checksum-pinned historical dispatch, seed, parameters, aligned-coordinate transformation and superpoint writer on the three authored scenes. Retained indices identify Density/Crop survivors. Resolution and Jitter preserve row correspondence; Ghost appends explicitly masked rows. Appended ghost IDs are diagnostic labels, not inputs to V1 randomness. The historical source and real data are not redistributed. The original Atelier Clean and Moderate Density frame bytes are preserved.
 
-Ghost/Crop here is the additional V2 setting `c2__gho3-crp1__o-gho-crp`;
-its `crop` object records input and output original and ghost counts at that
-stage. The separate V4 example applies all five families. The paired V3
-settings share all original IDs in these scenes (Jaccard 1.0) but changing
-the order changes their coordinates. This is geometry, not an accuracy score.
+Diagnostics use the full pre-display arrays and [Phase 4 geometry code](../sqa3dc_compound/evaluation/geometry.py). Original retention is the proportion of Clean IDs retained; Ghost fraction uses the final point count as denominator. Survivor mean/P95 are distances between matched originals, in metres in the index and centimetres in the UI. Coverage is the fraction of occupied Clean voxels matched by surviving originals on 5 cm / 10 cm grids. Null is N/A. V3 shows matched-ID counts and Jaccard, mean/max position shift and ghost counts for the selected pair. A zero order difference is valid.
 
-## Building the explorer
+The browser requests the index, the selected original and selected degraded frame. It checks the payload SHA and ID before display. Decode `xyz` as base64 little-endian int16 millimetres, `colors` and `origin` as uint8; origin 1 denotes an appended ghost. Ghost highlighting changes its color, not its visibility. The two orthographic views share orbit, target, zoom and point scale. WebGL-unavailable browsers can render the same payload as a labeled 2D projection.
 
-From the repository root with the package dependencies installed:
+## Rebuilding the gallery
+
+From the repository root, install the package and use an independently authorized historical source tree containing the four files pinned by [the historical adapter](../tools/explorer_historical.py). These are source and configuration dependencies, not scan/QA downloads. A full V1 rebuild without the pinned sources is unsupported; serving and testing the distributed static assets does not require them.
 
 ```sh
-python -B tools/generate_explorer.py --write
-python -B tools/generate_explorer.py --check
-python -IB -m unittest discover -s tests -p test_explorer_assets.py -v
+python -m pip install .
+python -B tools/generate_explorer.py --v1-root /path/to/historical-v1 --write --audit ../private-explorer-build
+python -B tools/generate_explorer.py --v1-root /path/to/historical-v1 --check --audit ../private-explorer-check
+python -IB -m unittest discover -s tests -v
 ```
 
-Both generation modes construct each scene twice and compare all logical fields,
-stable IDs, stage records (R2), canonical array digests (R3) and export bytes
-within the current environment. `--check` additionally compares the result
-with the archive on disk. The distributed Windows snapshot (Python 3.12.4,
-NumPy 1.26.4) has 19 frames plus an index, totaling 509,322 bytes gzipped
-file by file. CI checks the shipped checksums, camera bounds, masks, registry,
-metrics, decoded geometry, and repeatability on its own host. It does not
-require every OS to reproduce the Windows JSON byte stream. `R5_UNVERIFIED`.
+Use a **new**, private audit directory for each invocation. Two separate cold producers construct the full set at replicate 0, compare every logical field (R2), canonical array digest (R3), index and display payload bytes, and verify the size budgets before installation. The index is the commit point: readers never select a new frame before its payload is in place. Clean geometry is authored at millimetre resolution; degraded geometry is rounded only for the display codec. Same-environment replay does not establish cross-platform R5 (`R5_UNVERIFIED`).
 
-The offline builder calls the frozen [Phase 4 diagnostics](../sqa3dc_compound/evaluation/geometry.py)
-on aligned, **pre-display** engine output. The V3 comparison maps the engine's
-flat stage bounding boxes into Phase 4's audit record shape without changing
-their values. Original-authored Clean coordinates are snapped to millimetres
-before identity assignment; degraded outputs are rounded only for display.
-
-The former atelier archive is byte-pinned. V1 imports its original encoded
-density rows: no new historical samples, no private producer at runtime, no
-compound singleton substitute. Density only selected original rows, so the
-unique authored Clean millimetre triples identify their exact pre-display
-coordinates and original attributes. The seed, producer/config pins and V1
-parameters come from the historical artifact or its verified producer metadata.
-Its new logical digest identifies this reconstructed lineage state, not an
-unavailable historical serialized file. There is no V1 preset for the other rooms.
+To build the static site, run `npm ci`, `npm run lint`, `npm run typecheck` and `npm run build` from `website/`. Neither the site build nor the public CLI tests download restricted assets. The immutable, earlier single-room archive has a different schema and a smaller historical preset selection:
 
 ## Legacy room (v1 schema)
 
